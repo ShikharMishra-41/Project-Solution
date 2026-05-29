@@ -1,0 +1,144 @@
+The main idea behind this solution is to simplify all the transactions by calculating how much money each person actually owes or should receive in the end, instead of following every original transaction separately.
+
+During a trip, many people may pay money for each other. Because of this, a complicated chain of transactions gets created. Some people both pay and receive money, which creates unnecessary intermediate transfers.
+
+For example:
+
+Tom pays Jerry 1000
+Jerry pays Spike 1000
+Spike pays Tom 500
+
+If we follow all these transactions directly, there are 3 separate payments happening. But if we calculate everyone’s final balance, we can simplify the whole process.
+
+First, we calculate the net balance of every person.
+
+Whenever a person pays money, their balance decreases.
+Whenever a person receives money, their balance increases.
+
+So for every transaction:
+A pays B amount X
+
+we do:
+balance[A] -= X
+balance[B] += X
+
+Now let us calculate the balances for the example.
+
+Tom paid 1000 and received 500.
+So Tom’s final balance becomes -500.
+This means Tom still has to pay 500.
+
+Jerry received 1000 and paid 1000.
+So Jerry’s balance becomes 0.
+Jerry is already settled.
+
+Spike received 1000 and paid 500.
+So Spike’s balance becomes +500.
+This means Spike should receive 500.
+
+Final balances become:
+
+Tom = -500
+Jerry = 0
+Spike = +500
+
+Now we no longer care about the original chain:
+Tom -> Jerry -> Spike
+
+Instead, we directly settle the debt as:
+Tom pays Spike 500
+
+So 3 transactions become just 1 transaction.
+
+This is the core optimization idea used in the solution.
+
+After calculating balances, we divide people into two groups.
+
+The first group contains debtors.
+These are people whose balance is negative.
+They need to pay money.
+
+The second group contains creditors.
+These are people whose balance is positive.
+They need to receive money.
+
+Then we use a greedy approach to settle debts.
+
+We repeatedly take:
+one debtor
+and one creditor
+
+and settle as much money as possible between them.
+
+Suppose:
+A debtor owes 700
+A creditor needs 500
+
+Then the debtor pays 500.
+
+After this:
+the creditor becomes fully settled
+the debtor still owes 200
+
+So the creditor is removed and the debtor goes back with the remaining amount.
+
+Similarly, if:
+a debtor owes 300
+and a creditor needs 700
+
+then the debtor pays 300.
+
+Now:
+the debtor becomes settled
+the creditor still needs 400
+
+So the debtor is removed and the creditor goes back with the remaining amount.
+
+This greedy strategy works because in every transaction, at least one person becomes completely settled. This gradually reduces the number of pending people and minimizes unnecessary transfers.
+
+Now consider another example:
+
+Alice pays Bob 4000
+Bob pays Charlie 2000
+Charlie pays David 1000
+David pays Alice 500
+
+After calculating balances:
+
+Alice = -3500
+Bob = +2000
+Charlie = +1000
+David = +500
+
+Alice needs to pay 3500 in total.
+
+Instead of following the original payment chain, we directly settle balances like this:
+
+Alice pays Bob 2000
+Alice pays Charlie 1000
+Alice pays David 500
+
+Now everyone becomes settled with only 3 transactions.
+
+The solution is efficient because:
+
+Calculating balances takes O(N) time, where N is the number of transactions.
+
+The settlement process takes O(P) time, where P is the number of unique people.
+
+Overall complexity becomes:
+O(N + P)
+
+The space complexity is O(P) because we store balances and queues for people.
+
+The most important observation in this problem is that we do not need to preserve the original transaction paths.
+
+A chain like:
+A -> B -> C
+
+can be simplified directly into:
+A -> C
+
+if B cancels out completely.
+
+That is the main strategy used in this cash flow minimization solution.
